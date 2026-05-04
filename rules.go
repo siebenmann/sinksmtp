@@ -78,6 +78,9 @@ type Context struct {
 
 // Look up something in a DNS blocklist and get the result. We cache
 // lookups.
+// The result of lookups must be 'valid', which is to say that they
+// must be loopback addresses and not in 127.255.255.0/24; Spamhaus
+// (at least) uses the latter to signal errors.
 func (c *Context) getDnsblRes(hn string) Result {
 	var res Result
 	if c.dnsbl[hn] != nil {
@@ -89,7 +92,21 @@ func (c *Context) getDnsblRes(hn string) Result {
 		// Probably not, though.
 		return false
 	}
-	res = len(ips) > 0
+	// This parse should never fail, but.
+	_, neta, err := net.ParseCIDR("127.255.255.0/24")
+	if err != nil {
+		return false
+	}
+	var good Result
+	good = true
+	for _, ip := range ips {
+		if !ip.IsLoopback() || neta.Contains(ip) {
+			good = false
+			continue
+		}
+		res = true
+	}
+	res = res && good
 	c.dnsbl[hn] = &res
 	return res
 }
@@ -152,7 +169,6 @@ func (c *Context) getMatchList(a string) []string {
 	return c.files[fname]
 }
 
-//
 // Turn context information into Options
 func dnsGetter(c *Context) (o Option) {
 	if len(c.trans.rdns.verified) == 0 {
@@ -408,7 +424,6 @@ func ruleForEachRcpt(r *Rule, c *Context) Result {
 	return false
 }
 
-//
 // Decide what to do in a given phase in a context, with evt being
 // the event for the phase (we pull the command argument and the
 // command out of it).
