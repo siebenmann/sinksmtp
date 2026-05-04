@@ -23,9 +23,9 @@ func TestBasicResults(t *testing.T) {
 	// Has a null MX. Yeah, this is not a great test either.
 	// Really we need a synthetic resolver of our own with test
 	// data, but that's too much work.
-	a, err = ValidDomain("yahoo.net")
+	a, err = ValidDomain("example.org")
 	if a != dnsBad || err == nil {
-		t.Fatalf("yahoo.net: valid %v / %v\n", a, err)
+		t.Fatalf("example.org: valid %v / %v\n", a, err)
 	}
 
 	// This either. fbi.org has a MX localhost, at least as of
