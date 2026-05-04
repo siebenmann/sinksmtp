@@ -6,6 +6,7 @@
 package main
 
 import (
+	"slices"
 	"fmt"
 	"net"
 	"strings"
@@ -114,11 +115,9 @@ func (c *Context) getDnsblRes(hn string) Result {
 // add a DNS blocklist hit to our list of them. We do this only if the
 // DNSBL isn't already listed.
 func (c *Context) addDnsblHit(domain string) {
-	for i := range c.dnsblhit {
-		if c.dnsblhit[i] == domain {
+	if slices.Contains(c.dnsblhit, domain) {
 			return
 		}
-	}
 	c.dnsblhit = append(c.dnsblhit, domain)
 }
 
@@ -210,9 +209,9 @@ func heloGetter(c *Context) (o Option) {
 	if hn == "." {
 		return o | oBogus | oNodots
 	}
-	idx1 := strings.IndexByte(hn, '.')
-	idx2 := strings.IndexByte(hn, ':')
-	if idx1 == -1 && idx2 == -1 {
+	found1 := strings.Contains(hn, ".")
+	found2 := strings.Contains(hn, ":")
+	if !found1 && !found2 {
 		o |= oNodots
 	}
 	if net.ParseIP(hn) != nil {

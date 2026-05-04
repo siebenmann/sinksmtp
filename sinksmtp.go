@@ -46,11 +46,11 @@ var events struct {
 // TimeNZ is our message/logging time format; it's time without the timezone.
 const TimeNZ = "2006-01-02 15:04:05"
 
-func warnf(format string, elems ...interface{}) {
+func warnf(format string, elems ...any) {
 	fmt.Fprintf(os.Stderr, "sinksmtp: "+format, elems...)
 }
 
-func die(format string, elems ...interface{}) {
+func die(format string, elems ...any) {
 	warnf(format, elems...)
 	os.Exit(1)
 }
@@ -60,7 +60,7 @@ func die(format string, elems ...interface{}) {
 // last message was.
 var uniquer = make(chan string)
 
-func warnonce(format string, elems ...interface{}) {
+func warnonce(format string, elems ...any) {
 	s := fmt.Sprintf(format, elems...)
 	uniquer <- s
 }
@@ -315,7 +315,7 @@ func (i *ipMap) Lookup(ip string, ttl time.Duration) (bool, int) {
 }
 
 // This is a hack. We feed this to expvar.Func().
-func (i *ipMap) Stats() interface{} {
+func (i *ipMap) Stats() any {
 	i.Lock()
 	defer i.Unlock()
 	i.stats.Size = len(i.ips)
@@ -345,7 +345,7 @@ func (dc *dnsblCounts) Add(dbls []string) {
 	dc.Unlock()
 }
 
-func (dc *dnsblCounts) Stats() interface{} {
+func (dc *dnsblCounts) Stats() any {
 	dc.Lock()
 	defer dc.Unlock()
 	nm := make(map[string]uint64)
@@ -861,7 +861,7 @@ func decider(ph Phase, evt smtpd.EventInfo, c *Context, convo *smtpd.Conn, id st
 	return true
 }
 
-func writeLog(logger *smtpLogger, format string, elems ...interface{}) {
+func writeLog(logger *smtpLogger, format string, elems ...any) {
 	if logger == nil {
 		return
 	}

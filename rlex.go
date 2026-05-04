@@ -316,7 +316,7 @@ func (l *lexer) emitString(s string) {
 
 // emit an error to the lexer channel *AND* return nil as the next
 // lexer step. This is a hybrid function
-func (l *lexer) errorf(format string, args ...interface{}) stateFn {
+func (l *lexer) errorf(format string, args ...any) stateFn {
 	l.items <- item{itemError, fmt.Sprintf(format, args...), l.start}
 	return nil
 }
