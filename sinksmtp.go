@@ -543,6 +543,16 @@ func tlsClientLog(state tls.ConnectionState, logger *smtpLogger) {
 	}
 }
 
+// cipherSuiteName returns the name of a cipher suite, using our
+// mapping table or tls.CipherSuiteName() if our mapping table lacks
+// the suite.
+func cipherSuiteName(id uint16) string {
+	if cname, ok := cipherNames[id]; ok {
+		return cname
+	}
+	return tls.CipherSuiteName(id)
+}
+
 // return a block of bytes that records the message details,
 // including the actual message itself. We also return a hash of what
 // we consider the constant data about this message, which included
@@ -565,7 +575,7 @@ func msgDetails(prefix string, trans *smtpTransaction) ([]byte, string) {
 	writeDNSList(writer, "remote-dns-inconsist", trans.rdns.inconsist)
 	if trans.tlson {
 		fmt.Fprintf(writer, "tls on cipher 0x%04x", trans.cipher)
-		if cn := cipherNames[trans.cipher]; cn != "" {
+		if cn := cipherSuiteName(trans.cipher); cn != "" {
 			fmt.Fprintf(writer, " name %s", cn)
 		}
 		fmt.Fprintf(writer, " proto %s", tlsProtoVersion(trans.tlsversion))
