@@ -1,2 +1,4 @@
 github.com/siebenmann/smtpd v0.0.0-20260504144249-973ae7473f0f h1:+7x4HPlGrbxhJhYR0dCfrTbYpVjdhs3dPzWT+rC3Pj0=
 github.com/siebenmann/smtpd v0.0.0-20260504144249-973ae7473f0f/go.mod h1:85Hay+tcUtT2blmYXXJgOqtWIaiYt+tsa6GQPVvereA=
+github.com/siebenmann/smtpd v0.0.0-20261218190655-073a8c77da3e h1:Xlk/NX1NufmVW3NInM1/G9hgN05xs2wKTuFesPpIFS4=
+github.com/siebenmann/smtpd v0.0.0-20261218190655-073a8c77da3e/go.mod h1:DYkkjVCUbuh0CjdkW+WwhhSbhn8T25WGs4Jmtd2MlzQ=
